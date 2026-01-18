@@ -1,0 +1,94 @@
+<idea-plugin>
+  <idea-version since-build="242" until-build="253.*" />
+  <change-notes><![CDATA[<h3>Version 1.0.0</h3>
+<ul>
+    <li>Initial release</li>
+    <li>Real-time coverage analysis for Kotlin and Java</li>
+    <li>Support for unit tests and snapshot tests</li>
+    <li>Gutter icons with color-coded coverage status</li>
+    <li>Inline hints for parameter coverage</li>
+    <li>Tool window with detailed coverage reports</li>
+    <li>Click to navigate to test code</li>
+</ul>]]></change-notes>
+  <version>1.0.0</version>
+  <id>com.yourcompany.testcoverage.analyzer</id>
+  <name>Test Coverage Analyzer</name>
+  <vendor email="your-email@example.com" url="https://github.com/yourusername">Your Name</vendor>
+  <description><![CDATA[<h3>Real-Time Test Coverage Analysis for Android Studio</h3>
+<p>Visualize which parts of your code are covered by unit tests and snapshot tests.</p>
+
+<h4>Features:</h4>
+<ul>
+    <li><b>🟢 Green Indicators</b>: Fully tested functions, classes, and parameters</li>
+    <li><b>🟡 Yellow Indicators</b>: Partially tested (some test scenarios missing)</li>
+    <li><b>🔴 Red Indicators</b>: Not tested at all</li>
+    <li><b>Gutter Icons</b>: Visual indicators next to your code</li>
+    <li><b>Inline Hints</b>: Parameter-level coverage information</li>
+    <li><b>Tool Window</b>: Comprehensive coverage report</li>
+    <li><b>Snapshot Test Support</b>: Analyzes both unit tests and snapshot tests</li>
+    <li><b>Click to Navigate</b>: Jump directly to test code</li>
+</ul>
+
+<h4>Usage:</h4>
+<ul>
+    <li>Right-click on a file → "Analyze Test Coverage"</li>
+    <li>View coverage indicators in the gutter (left margin)</li>
+    <li>Open "Test Coverage" tool window for detailed reports</li>
+    <li>Click on any indicator to see which tests cover that code</li>
+</ul>]]></description>
+  <!-- Plugin dependencies -->
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.jetbrains.kotlin</depends>
+  <depends>com.intellij.java</depends>
+  <depends optional="true" config-file="android-plugin.xml">org.jetbrains.android</depends>
+  <!-- K2 mode compatibility -->
+  <extensions defaultExtensionNs="org.jetbrains.kotlin">
+    <supportsKotlinPluginMode supportsK2="true" />
+  </extensions>
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- Settings -->
+    <applicationService serviceImplementation="com.yourcompany.testcoverage.settings.CoverageSettingsState" />
+    <projectConfigurable parentId="tools" instance="com.yourcompany.testcoverage.settings.CoverageSettingsConfigurable" id="com.yourcompany.testcoverage.settings.CoverageSettingsConfigurable" displayName="Test Coverage Analyzer" nonDefaultProject="true" />
+    <!-- Line marker provider for gutter icons -->
+    <codeInsight.lineMarkerProvider language="kotlin" implementationClass="com.yourcompany.testcoverage.ui.CoverageLineMarkerProvider" />
+    <codeInsight.lineMarkerProvider language="JAVA" implementationClass="com.yourcompany.testcoverage.ui.CoverageLineMarkerProvider" />
+    <!-- Inlay hints provider for inline parameter hints -->
+    <codeInsight.inlayProvider language="kotlin" implementationClass="com.yourcompany.testcoverage.ui.CoverageInlayHintsProvider" />
+    <codeInsight.inlayProvider language="JAVA" implementationClass="com.yourcompany.testcoverage.ui.CoverageInlayHintsProvider" />
+    <!-- Annotator for code highlighting -->
+    <annotator language="kotlin" implementationClass="com.yourcompany.testcoverage.ui.CoverageAnnotator" />
+    <annotator language="JAVA" implementationClass="com.yourcompany.testcoverage.ui.CoverageAnnotator" />
+    <!-- Notification group -->
+    <notificationGroup id="Test Coverage Analyzer" displayType="BALLOON" />
+    <!-- Tool window for viewing coverage reports - TODO: Implement -->
+    <!--
+        <toolWindow
+                id="Test Coverage"
+                anchor="right"
+                factoryClass="com.yourcompany.testcoverage.ui.toolwindow.CoverageToolWindowFactory"
+                icon="/icons/coverage.svg"/>
+        -->
+    <!-- Project service for caching coverage data -->
+    <projectService serviceImplementation="com.yourcompany.testcoverage.analyzer.CoverageCache" />
+  </extensions>
+  <!-- Listeners -->
+  <projectListeners>
+    <listener class="com.yourcompany.testcoverage.analyzer.TestFileChangeListener" topic="com.intellij.openapi.vfs.newvfs.BulkFileListener" />
+  </projectListeners>
+  <actions>
+    <!-- Context menu action -->
+    <action id="com.yourcompany.testcoverage.AnalyzeCoverageAction" class="com.yourcompany.testcoverage.actions.AnalyzeCoverageAction" text="Analyze Test Coverage" description="Analyze test coverage for the current file" icon="/icons/coverage.svg">
+      <add-to-group group-id="EditorPopupMenu" anchor="last" />
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="last" />
+      <add-to-group group-id="CodeMenu" anchor="last" />
+    </action>
+    <!-- Refresh coverage action -->
+    <action id="com.yourcompany.testcoverage.RefreshCoverageAction" class="com.yourcompany.testcoverage.actions.RefreshCoverageAction" text="Refresh Coverage" description="Refresh test coverage analysis" icon="AllIcons.Actions.Refresh">
+      <add-to-group group-id="ToolbarRunGroup" anchor="last" />
+    </action>
+    <!-- Navigate to test action -->
+    <action id="com.yourcompany.testcoverage.NavigateToTestAction" class="com.yourcompany.testcoverage.actions.NavigateToTestAction" text="Go to Test" description="Navigate to the test covering this code" icon="AllIcons.Actions.Find">
+      <add-to-group group-id="EditorPopupMenu" anchor="last" />
+    </action>
+  </actions>
+</idea-plugin>
